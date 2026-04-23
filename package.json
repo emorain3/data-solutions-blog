@@ -1,0 +1,21 @@
+{
+  "name": "ecclesia-morain-data-solutions-blog",
+  "type": "module",
+  "version": "1.0.0",
+  "description": "Ecclesia Morain · Data Solutions Blog — built with Astro + Tailwind CSS",
+  "scripts": {
+    "dev":     "astro dev",
+    "build":   "astro build",
+    "preview": "astro preview",
+    "sync":    "astro sync"
+  },
+  "dependencies": {
+    "astro":            "^4.15.0",
+    "@astrojs/tailwind":"^5.1.0",
+    "@astrojs/mdx":     "^3.1.0"
+  },
+  "devDependencies": {
+    "tailwindcss":               "^3.4.10",
+    "@tailwindcss/typography":   "^0.5.15"
+  }
+}

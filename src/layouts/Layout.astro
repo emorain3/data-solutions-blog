@@ -1,0 +1,389 @@
+---
+/**
+ * Layout.astro — Ecclesia Morain · Data Solutions Blog
+ *
+ * Design language extracted from Data_Engineer_Digital_Theme.png:
+ *   • Mint→Lavender→Blush gradient background
+ *   • "Ecclesia Morain" in Share Tech Mono / cyan gradient
+ *   • "DATA SOLUTIONS" in Share Tech Mono / purple gradient
+ *   • Green + periwinkle accent arrows → nav underline animations
+ *   • Glassmorphism cards for content panels
+ *   • Scattered leaf motifs as decorative SVG accents
+ *
+ * Layout structure:
+ *   [Sidebar: Brand + Nav]  |  [Main: slot content]
+ *   280px fixed on desktop, collapses to top bar on mobile
+ */
+
+import '../styles/global.css';
+
+interface Props {
+  title:       string;
+  description?: string;
+  /** ISO date string — shown on post pages */
+  pubDate?:    string;
+  /** Array of tag strings */
+  tags?:       string[];
+  /** True when rendering a blog post (adds article schema) */
+  isPost?:     boolean;
+}
+
+const {
+  title,
+  description = 'Cloud data engineering insights from Ecclesia Morain — GCP, Azure, Medallion Architecture, FinOps, and Analytics Engineering.',
+  pubDate,
+  tags = [],
+  isPost = false,
+} = Astro.props;
+
+const canonicalURL  = new URL(Astro.url.pathname, Astro.site ?? 'https://morain.netlify.app');
+const formattedDate = pubDate
+  ? new Date(pubDate).toLocaleDateString('en-US', { year:'numeric', month:'long', day:'numeric' })
+  : null;
+
+const navLinks = [
+  { href: '/',          label: 'Home'         },
+  { href: '/blog',      label: 'Blog'         },
+  { href: '/projects',  label: 'Projects'     },
+  { href: '/about',     label: 'About'        },
+];
+
+const currentPath = Astro.url.pathname;
+
+// Tag → colour mapping for pills
+const tagColour = (t: string) => {
+  const lower = t.toLowerCase();
+  if (['gcp','bigquery','vertex ai','gemini'].some(k => lower.includes(k))) return 'tag-cyan';
+  if (['azure','fabric','power bi','databricks'].some(k => lower.includes(k)))  return 'tag-purple';
+  return 'tag-green';
+};
+---
+
+<!doctype html>
+<html lang="en">
+<head>
+  <!-- ── Meta ──────────────────────────────────────────────────── -->
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="generator" content={Astro.generator} />
+
+  <title>{title} · Ecclesia Morain</title>
+  <meta name="description" content={description} />
+  <link rel="canonical" href={canonicalURL} />
+
+  <!-- Open Graph -->
+  <meta property="og:type"        content={isPost ? 'article' : 'website'} />
+  <meta property="og:url"         content={canonicalURL} />
+  <meta property="og:title"       content={`${title} · Ecclesia Morain`} />
+  <meta property="og:description" content={description} />
+  <meta property="og:site_name"   content="Ecclesia Morain · Data Solutions" />
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card"        content="summary" />
+  <meta name="twitter:title"       content={`${title} · Ecclesia Morain`} />
+  <meta name="twitter:description" content={description} />
+
+  <!-- Structured data -->
+  {isPost && (
+    <script type="application/ld+json" set:html={JSON.stringify({
+      "@context": "https://schema.org",
+      "@type":    "BlogPosting",
+      "headline": title,
+      "description": description,
+      "datePublished": pubDate,
+      "author": { "@type": "Person", "name": "Ecclesia Morain", "url": "https://morain.netlify.app" },
+    })} />
+  )}
+
+  <!-- Favicon (inline SVG data URI — leaf motif from image) -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%239060c8'/%3E%3Ctext x='50%25' y='50%25' dominant-baseline='central' text-anchor='middle' font-family='monospace' font-size='18' fill='%234dd4e8'%3EE%3C/text%3E%3C/svg%3E" />
+</head>
+
+<body>
+
+  <!-- ── Skip link (a11y) ──────────────────────────────────────── -->
+  <a
+    href="#main-content"
+    class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50
+           focus:px-4 focus:py-2 focus:rounded-pill focus:bg-brand-purple focus:text-white"
+  >Skip to main content</a>
+
+  <!-- ══════════════════════════════════════════════════════════════
+       MOBILE TOP BAR  (visible < lg)
+  ══════════════════════════════════════════════════════════════ -->
+  <header class="lg:hidden sticky top-0 z-50 glass-card rounded-none border-0 border-b
+                 border-white/40 px-4 py-3 flex items-center justify-between">
+
+    <!-- Brand mark -->
+    <a href="/" class="flex flex-col leading-none gap-0.5">
+      <span class="font-display text-sm tracking-wide text-brand-name">Ecclesia Morain</span>
+      <span class="font-display text-[0.6rem] tracking-[0.12em] uppercase text-brand-tagline">
+        Data Solutions
+      </span>
+    </a>
+
+    <!-- Mobile hamburger toggle -->
+    <button
+      id="mobile-menu-btn"
+      aria-label="Toggle navigation"
+      aria-expanded="false"
+      aria-controls="mobile-nav"
+      class="w-9 h-9 flex flex-col justify-center items-center gap-1.5 rounded-lg
+             hover:bg-white/30 transition-colors duration-200"
+    >
+      <span class="hamburger-line block w-5 h-0.5 bg-ink-muted rounded transition-all duration-300"></span>
+      <span class="hamburger-line block w-5 h-0.5 bg-ink-muted rounded transition-all duration-300"></span>
+      <span class="hamburger-line block w-4 h-0.5 bg-ink-muted rounded transition-all duration-300"></span>
+    </button>
+  </header>
+
+  <!-- Mobile nav drawer -->
+  <nav
+    id="mobile-nav"
+    aria-hidden="true"
+    class="lg:hidden fixed inset-x-0 top-[57px] z-40 glass-card rounded-none
+           border-0 border-b border-white/40 px-6 py-4
+           transform -translate-y-full opacity-0
+           transition-all duration-300 ease-out"
+  >
+    <ul class="flex flex-col gap-1" role="list">
+      {navLinks.map(link => (
+        <li>
+          <a
+            href={link.href}
+            class:list={['nav-link block py-2', { active: currentPath === link.href || (link.href !== '/' && currentPath.startsWith(link.href)) }]}
+          >
+            {link.label}
+          </a>
+        </li>
+      ))}
+    </ul>
+    <!-- Mini brand statement in mobile drawer -->
+    <p class="mt-4 pt-4 border-t border-white/30 text-xs text-ink-faint font-display">
+      Cloud Data Engineer · GCP · Azure · FinOps
+    </p>
+  </nav>
+
+  <!-- ══════════════════════════════════════════════════════════════
+       PAGE WRAPPER — sidebar + main
+  ══════════════════════════════════════════════════════════════ -->
+  <div class="min-h-screen lg:flex">
+
+    <!-- ── SIDEBAR (desktop) ───────────────────────────────────── -->
+    <aside
+      class="hidden lg:flex flex-col
+             w-[280px] shrink-0
+             sticky top-0 h-screen overflow-y-auto
+             px-7 py-10
+             border-r border-white/40"
+      style="background: linear-gradient(180deg, rgba(184,238,245,0.45) 0%, rgba(232,200,240,0.45) 100%); backdrop-filter: blur(20px);"
+    >
+      <!-- Brand identity block — mirrors left-side of image -->
+      <div class="mb-10 animate-fade-up">
+        <a href="/" class="block group">
+          <!-- Leaf accent row -->
+          <div class="flex gap-1 mb-2" aria-hidden="true">
+            <span class="leaf-accent text-brand-green text-sm">🌿</span>
+            <span class="leaf-accent text-brand-green text-xs">🌿</span>
+          </div>
+
+          <!-- "Ecclesia Morain" — cyan monospace, mirrors image -->
+          <p class="font-display text-lg leading-tight tracking-wide text-brand-name
+                     group-hover:opacity-80 transition-opacity">
+            Ecclesia Morain
+          </p>
+
+          <!-- "DATA SOLUTIONS" — purple monospace, mirrors image -->
+          <p class="font-display text-2xl font-bold leading-tight tracking-widest
+                     text-brand-tagline mt-0.5
+                     group-hover:opacity-80 transition-opacity">
+            DATA SOLUTIONS
+          </p>
+        </a>
+
+        <!-- Tagline beneath brand -->
+        <p class="mt-3 text-xs text-ink-faint font-display leading-relaxed tracking-wide">
+          Cloud Data Engineer<br/>
+          GCP · Azure · FinOps-minded
+        </p>
+
+        <!-- Brand gradient rule -->
+        <hr class="brand-rule mt-4" />
+      </div>
+
+      <!-- Navigation -->
+      <nav aria-label="Primary navigation" class="animate-fade-up anim-delay-1">
+        <ul class="flex flex-col gap-0.5" role="list">
+          {navLinks.map(link => (
+            <li>
+              <a
+                href={link.href}
+                class:list={[
+                  'nav-link flex items-center gap-2',
+                  { active: currentPath === link.href || (link.href !== '/' && currentPath.startsWith(link.href)) }
+                ]}
+              >
+                <!-- Dot accent -->
+                <span class="w-1 h-1 rounded-full bg-current opacity-40 shrink-0" aria-hidden="true"></span>
+                {link.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+
+      <!-- Spacer pushes bio card to bottom -->
+      <div class="flex-1" aria-hidden="true" />
+
+      <!-- Bio / social card at sidebar bottom -->
+      <div class="glass-card p-4 animate-fade-up anim-delay-2">
+        <!-- Ecosystem loop hint — nods to the image's circular diagram -->
+        <p class="text-[0.7rem] font-display text-ink-faint uppercase tracking-wider mb-2">
+          One Ecosystem
+        </p>
+        <p class="text-xs text-ink-muted leading-relaxed">
+          I engineer data systems that surface hidden inefficiencies and automate them away.
+        </p>
+        <hr class="brand-rule my-3" />
+        <div class="flex flex-wrap gap-2">
+          <a
+            href="https://linkedin.com/in/ecclesiamorain"
+            target="_blank" rel="noopener noreferrer"
+            class="tag-pill tag-purple hover:no-underline"
+            aria-label="LinkedIn profile"
+          >LinkedIn</a>
+          <a
+            href="https://morain.netlify.app"
+            target="_blank" rel="noopener noreferrer"
+            class="tag-pill tag-cyan hover:no-underline"
+            aria-label="Portfolio website"
+          >Portfolio</a>
+          <a
+            href="https://github.com/ecclesiamorain"
+            target="_blank" rel="noopener noreferrer"
+            class="tag-pill tag-green hover:no-underline"
+            aria-label="GitHub profile"
+          >GitHub</a>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ── MAIN CONTENT ─────────────────────────────────────────── -->
+    <main
+      id="main-content"
+      class="flex-1 min-w-0
+             px-[var(--page-px)] py-10 lg:py-14
+             max-w-[calc(var(--sidebar-w)_+_var(--content-max)_+_var(--page-px)_*_2)]"
+    >
+
+      <!-- Post header — shown only on post pages -->
+      {isPost && (
+        <header class="mb-10 animate-fade-up">
+
+          <!-- Tags row -->
+          {tags.length > 0 && (
+            <div class="flex flex-wrap gap-2 mb-4" role="list" aria-label="Post tags">
+              {tags.map(tag => (
+                <span role="listitem" class={`tag-pill ${tagColour(tag)}`}>
+                  {tag}
+                </span>
+              ))}
+            </div>
+          )}
+
+          <!-- Post title -->
+          <h1 class="font-display text-display-xl text-gradient-flow leading-[1.1] mb-4">
+            {title}
+          </h1>
+
+          {description && (
+            <p class="text-body-lg text-ink-muted max-w-prose">
+              {description}
+            </p>
+          )}
+
+          <!-- Date & reading time row -->
+          {formattedDate && (
+            <div class="flex items-center gap-3 mt-5 text-sm text-ink-faint font-display">
+              <time datetime={pubDate}>{formattedDate}</time>
+              <span aria-hidden="true" class="w-1 h-1 rounded-full bg-brand-periwinkle"></span>
+              <span>Ecclesia Morain</span>
+            </div>
+          )}
+
+          <hr class="brand-rule mt-6" />
+        </header>
+      )}
+
+      <!-- ── SLOT: page / post content ── -->
+      <div class:list={['animate-fade-up anim-delay-1', { prose: isPost }]}>
+        <slot />
+      </div>
+
+    </main>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════════════
+       FOOTER
+  ══════════════════════════════════════════════════════════════ -->
+  <footer class="lg:ml-[280px] px-[var(--page-px)] py-8 border-t border-white/40">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 max-w-[var(--content-max)]">
+      <p class="text-xs font-display text-ink-faint tracking-wide">
+        © {new Date().getFullYear()} Ecclesia Morain · Data Solutions
+      </p>
+      <div class="flex gap-2" aria-hidden="true">
+        <span class="leaf-accent text-brand-green text-xs">🌿</span>
+        <span class="text-xs font-display text-ink-faint">GCP · Azure · FinOps</span>
+        <span class="leaf-accent text-brand-green text-xs">🌿</span>
+      </div>
+    </div>
+  </footer>
+
+</body>
+</html>
+
+<!-- ── Mobile menu JS ─────────────────────────────────────────── -->
+<script>
+  const btn = document.getElementById('mobile-menu-btn')!;
+  const nav = document.getElementById('mobile-nav')!;
+  let open  = false;
+
+  btn.addEventListener('click', () => {
+    open = !open;
+    btn.setAttribute('aria-expanded', String(open));
+    nav.setAttribute('aria-hidden',   String(!open));
+
+    if (open) {
+      nav.style.transform = 'translateY(0)';
+      nav.style.opacity   = '1';
+    } else {
+      nav.style.transform = 'translateY(-100%)';
+      nav.style.opacity   = '0';
+    }
+
+    // Animate hamburger → ✕
+    const lines = btn.querySelectorAll<HTMLElement>('.hamburger-line');
+    if (open) {
+      lines[0].style.transform = 'translateY(8px) rotate(45deg)';
+      lines[1].style.opacity   = '0';
+      lines[2].style.transform = 'translateY(-8px) rotate(-45deg)';
+      lines[2].style.width     = '1.25rem';
+    } else {
+      lines.forEach(l => { l.style.transform = ''; l.style.opacity = ''; l.style.width = ''; });
+    }
+  });
+
+  // Close nav when a link is clicked
+  nav.querySelectorAll('a').forEach(a => {
+    a.addEventListener('click', () => {
+      open = false;
+      btn.setAttribute('aria-expanded', 'false');
+      nav.setAttribute('aria-hidden',   'true');
+      nav.style.transform = 'translateY(-100%)';
+      nav.style.opacity   = '0';
+      btn.querySelectorAll<HTMLElement>('.hamburger-line').forEach(l => {
+        l.style.transform = ''; l.style.opacity = ''; l.style.width = '';
+      });
+    });
+  });
+</script>

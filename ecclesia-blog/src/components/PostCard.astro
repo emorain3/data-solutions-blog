@@ -1,0 +1,82 @@
+---
+/**
+ * PostCard.astro — Blog post preview card
+ * Glassmorphism card with brand gradient accents
+ */
+
+interface Props {
+  title:       string;
+  description: string;
+  pubDate:     string;
+  href:        string;
+  tags?:       string[];
+}
+
+const { title, description, pubDate, href, tags = [] } = Astro.props;
+
+const formattedDate = new Date(pubDate).toLocaleDateString('en-US', {
+  year: 'numeric', month: 'short', day: 'numeric',
+});
+
+const tagColour = (t: string) => {
+  const lower = t.toLowerCase();
+  if (['gcp','bigquery','vertex ai'].some(k => lower.includes(k)))  return 'tag-cyan';
+  if (['azure','fabric','power bi','sql'].some(k => lower.includes(k))) return 'tag-purple';
+  return 'tag-green';
+};
+---
+
+<article>
+  <a
+    href={href}
+    class="glass-card block p-6 group no-underline"
+    aria-label={`Read: ${title}`}
+  >
+    <!-- Tags -->
+    {tags.length > 0 && (
+      <div class="flex flex-wrap gap-1.5 mb-3">
+        {tags.map(tag => (
+          <span class={`tag-pill ${tagColour(tag)}`}>{tag}</span>
+        ))}
+      </div>
+    )}
+
+    <!-- Title with gradient on hover -->
+    <h2 class="font-display text-display-sm text-ink mb-2
+               group-hover:text-gradient-flow transition-colors duration-200 leading-snug">
+      {title}
+    </h2>
+
+    <!-- Description -->
+    <p class="text-body-sm text-ink-muted mb-4 line-clamp-3">
+      {description}
+    </p>
+
+    <!-- Footer row -->
+    <div class="flex items-center justify-between">
+      <time
+        datetime={pubDate}
+        class="font-display text-xs text-ink-faint tracking-wide"
+      >
+        {formattedDate}
+      </time>
+
+      <!-- Arrow indicator — periwinkle matches the curved arrow in the image -->
+      <span
+        class="font-display text-xs text-brand-periwinkle tracking-widest uppercase
+               group-hover:translate-x-1 transition-transform duration-200"
+        aria-hidden="true"
+      >
+        Read →
+      </span>
+    </div>
+
+    <!-- Bottom gradient accent bar — hidden by default, reveals on hover -->
+    <div
+      class="mt-4 h-0.5 rounded-full opacity-0 group-hover:opacity-100
+             transition-opacity duration-300"
+      style="background: linear-gradient(90deg, var(--cyan), var(--purple));"
+      aria-hidden="true"
+    ></div>
+  </a>
+</article>
