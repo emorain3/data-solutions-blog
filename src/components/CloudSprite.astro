@@ -1,0 +1,26 @@
+---
+interface Props {
+  size?: number;
+}
+const { size = 40 } = Astro.props;
+---
+<svg
+  class="leaf-accent"
+  width={size}
+  height={size}
+  viewBox="0 0 200 160"
+  xmlns="http://www.w3.org/2000/svg"
+  aria-hidden="true"
+>
+  <path d="M30 120 Q10 120 10 100 Q10 82 28 80 Q26 58 48 52 Q58 30 82 32 Q94 14 118 18 Q144 10 156 32 Q178 28 184 50 Q200 52 200 72 Q200 90 186 94 Q190 120 170 122 Z"
+        fill="#eaf6fb" stroke="#1e1233" stroke-width="3" stroke-linejoin="round"/>
+  <ellipse cx="80" cy="88" rx="18" ry="18" fill="white" stroke="#1e1233" stroke-width="2.5"/>
+  <ellipse cx="126" cy="88" rx="18" ry="18" fill="white" stroke="#1e1233" stroke-width="2.5"/>
+  <ellipse cx="84" cy="91" rx="9" ry="10" fill="#1e1233"/>
+  <ellipse cx="130" cy="91" rx="9" ry="10" fill="#1e1233"/>
+  <circle cx="87" cy="87" r="3.5" fill="white"/>
+  <circle cx="133" cy="87" r="3.5" fill="white"/>
+  <path d="M88 110 Q103 124 118 110" fill="none" stroke="#1e1233" stroke-width="3" stroke-linecap="round"/>
+  <ellipse cx="62" cy="106" rx="12" ry="7" fill="#f4a0c0" opacity="0.55"/>
+  <ellipse cx="144" cy="106" rx="12" ry="7" fill="#f4a0c0" opacity="0.55"/>
+</svg>

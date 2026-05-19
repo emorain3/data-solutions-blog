@@ -1,4 +1,5 @@
 ---
+import CloudSprite from '../components/CloudSprite.astro';
 /**
  * Layout.astro — Ecclesia Morain · Data Solutions Blog
  *
@@ -183,8 +184,8 @@ const tagColour = (t: string) => {
         <a href="/" class="block group">
           <!-- Leaf accent row -->
           <div class="flex gap-1 mb-2" aria-hidden="true">
-            <span class="leaf-accent text-brand-green text-sm">🌿</span>
-            <span class="leaf-accent text-brand-green text-xs">🌿</span>
+            <CloudSprite />
+            <CloudSprite />
           </div>
 
           <!-- "Ecclesia Morain" — cyan monospace, mirrors image -->
@@ -332,9 +333,9 @@ const tagColour = (t: string) => {
         © {new Date().getFullYear()} Ecclesia Morain · Data Solutions
       </p>
       <div class="flex gap-2" aria-hidden="true">
-        <span class="leaf-accent text-brand-green text-xs">🌿</span>
+        <CloudSprite size={24} />
         <span class="text-xs font-display text-ink-faint">GCP · Azure · FinOps</span>
-        <span class="leaf-accent text-brand-green text-xs">🌿</span>
+        <CloudSprite size={24} />
       </div>
     </div>
   </footer>

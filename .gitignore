@@ -1,1 +1,28 @@
-node_modules
+# Astro
+dist/
+.astro/
+
+# Node
+node_modules/
+
+# Environment variables (never commit these)
+.env
+.env.*
+!.env.example
+
+# OS junk
+.DS_Store
+Thumbs.db
+
+# Editor
+.vscode/
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+
+# Python (since you have a venv in there)
+venv/
+__pycache__/
+*.pyc
